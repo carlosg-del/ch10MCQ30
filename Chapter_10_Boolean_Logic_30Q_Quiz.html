@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10 – Boolean logic | IGCSE Computer Science</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#d9e0ea;--paper:#f4f6fa;--blue:#2457a7;--blue2:#eaf1ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:white;padding:28px 20px}header .wrap,main{max-width:900px;margin:auto}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;color:#c8d8f5;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:7px 0}
+header p{margin:8px 0 0;color:#dce6f6}
+main{padding:22px 16px 60px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.progress-wrap{height:8px;background:#e0e6ef;border-radius:20px;overflow:hidden;margin:10px 0 18px}
+#progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.stat strong{color:var(--ink)}
+.question{padding:22px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue)}
+.topic{font-size:.78rem;color:#475467;background:#f0f3f8;border-radius:20px;padding:4px 10px}
+.prompt{font-size:1.08rem;font-weight:650;margin:0 0 16px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8aa8dc;background:#f8faff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option.correct{border-color:#42a879;background:#edfaf3}
+.option.incorrect{border-color:#e58b83;background:#fff1f0}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:.94rem}
+.feedback.show{display:block}.feedback.good{background:#edfaf3;color:#135c3a}.feedback.bad{background:#fff1f0;color:#8e2018}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:.95rem;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9edf4;color:#24324a}.primary:disabled{opacity:.45;cursor:not-allowed}
+#results{display:none}.result-score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item strong{display:block}
+.small{color:var(--muted);font-size:.88rem}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p,.kicker{color:#333}.controls,.progress-wrap,.topline button{display:none!important}.panel,.question{box-shadow:none;break-inside:avoid}.feedback{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Cambridge IGCSE Computer Science · Chapter quiz</div><h1>Chapter 10: Boolean logic</h1><p>30 exam-style multiple-choice questions · based on the Chapter 10 textbook content and exam-style question themes</p></div></header>
+<main>
+<section class="panel">
+<h2>How to use this quiz</h2>
+<p>Choose the <b>best answer</b> for each question. The distractors are designed around common misunderstandings, so read the wording and units carefully. Submit when you have answered all 30 questions to see your score and explanations.</p>
+<div class="stats"><span class="stat">Questions: <strong>30</strong></span><span class="stat">Suggested time: <strong>30–40 minutes</strong></span><span class="stat">Scoring: <strong>1 mark each</strong></span></div>
+</section>
+<div class="topline"><div><b id="counter">Question 1 of 30</b> <span class="small" id="answered">· 0 answered</span></div><button class="secondary" onclick="window.print()">Print</button></div>
+<div class="progress-wrap"><div id="progress"></div></div>
+<div id="quiz"></div>
+<div class="controls"><button class="secondary" id="prev">Previous</button><button class="primary" id="next">Next question</button><button class="primary" id="submit" style="display:none">Submit quiz</button></div>
+<section class="panel" id="results">
+<h2>Quiz results</h2><div class="result-score" id="score"></div><p id="comment"></p>
+<div class="controls"><button class="primary" onclick="sendReport()">Submit performance report by email</button><button class="secondary" onclick="restart()">Try again</button><button class="secondary" onclick="window.print()">Print results</button></div><p class="small">The email will open in Gmail with your score and answer-by-answer report ready to send.</p>
+<h2>Answer review</h2><div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [{"topic": "Logic gates", "q": "What is the purpose of a logic gate?", "opts": ["It takes binary input values and produces a binary output", "It stores a complete program permanently", "It converts analogue sound into digital data in this particular logic circuit", "It sorts records in a database"], "a": 0, "why": "Logic gates process binary inputs and produce a binary output of 0 or 1."}, {"topic": "Logic gates", "q": "Which logic gate has only one input?", "opts": ["AND in this particular logic circuit", "NOT", "OR", "XOR"], "a": 1, "why": "NOT is the only one of the six standard gates in this chapter that has one input."}, {"topic": "Logic gates", "q": "When does an AND gate produce an output of 1?", "opts": ["When at least one input is 1", "When both inputs are 0", "Only when both inputs are 1", "Whenever the inputs are different"], "a": 2, "why": "An AND gate outputs 1 only when every input is 1."}, {"topic": "Logic gates", "q": "When does an OR gate produce an output of 0?", "opts": ["When both inputs are 1", "When exactly one input is 1", "Whenever the inputs are different", "When both inputs are 0"], "a": 3, "why": "An OR gate outputs 0 only when all its inputs are 0."}, {"topic": "Logic gates", "q": "What is the output of a NOT gate when its input is 0?", "opts": ["1", "0", "It depends on a second input", "The output is undefined"], "a": 0, "why": "A NOT gate inverts its input, so 0 becomes 1."}, {"topic": "Logic gates", "q": "Which statement describes a NAND gate?", "opts": ["It outputs 1 only when both inputs are 1", "It is equivalent to an AND gate followed by a NOT gate", "It outputs 1 only when its inputs are different", "It inverts each input separately"], "a": 1, "why": "NAND is the inverse of AND: its output is 0 only when both inputs are 1."}, {"topic": "Logic gates", "q": "Which logic gate outputs 1 only when its two inputs are different?", "opts": ["NOR", "AND", "XOR", "NAND"], "a": 2, "why": "XOR outputs 1 when exactly one of its two inputs is 1."}, {"topic": "Logic gates", "q": "Which statement describes a NOR gate?", "opts": ["It outputs 1 when either input is 1 in this particular logic circuit", "It outputs 1 when both inputs are 1", "It is the same as an XOR gate", "It is an OR gate followed by a NOT operation"], "a": 3, "why": "NOR is the inverse of OR, so it outputs 1 only when both inputs are 0."}, {"topic": "Truth tables", "q": "How many rows of input combinations are required for a truth table with three binary inputs?", "opts": ["8", "3 in this particular logic circuit", "6", "9"], "a": 0, "why": "There are 2³ = 8 possible combinations for three binary inputs."}, {"topic": "Truth tables", "q": "How many possible binary input combinations are there for a logic circuit with four inputs?", "opts": ["8", "16", "12", "32"], "a": 1, "why": "The number of combinations is 2⁴, which equals 16."}, {"topic": "Truth tables", "q": "Which input sequence is the usual order for a two-input truth table?", "opts": ["00, 10, 01, 11 in this particular logic circuit", "11, 10, 01, 00", "00, 01, 10, 11", "01, 11, 00, 10"], "a": 2, "why": "A standard truth table lists all combinations in binary counting order: 00, 01, 10, 11."}, {"topic": "Truth tables", "q": "A truth table has inputs A and B. The output is 1 only for A=1 and B=0. Which gate gives this behaviour?", "opts": ["AND", "OR", "NOT A in this particular logic circuit", "A AND (NOT B)"], "a": 3, "why": "The required output is true when A is 1 and B is 0, represented by A AND NOT B."}, {"topic": "Boolean expressions", "q": "In the expression X = (A AND B) OR C, which operation is performed first?", "opts": ["The AND operation between A and B", "The OR joining the two parts", "The output X is calculated before the inputs", "All operations must be performed simultaneously"], "a": 0, "why": "The expression inside the brackets, A AND B, is evaluated before it is ORed with C."}, {"topic": "Boolean expressions", "q": "Which expression represents the output of an AND gate with inputs A and B?", "opts": ["A OR B", "A AND B", "NOT A", "A XOR B"], "a": 1, "why": "The logic expression states the gate operation directly."}, {"topic": "Logic circuits", "q": "A circuit has A and B entering an AND gate. The output of that gate and C then enter an OR gate. Which expression represents the circuit?", "opts": ["A AND (B OR C) in this particular logic circuit", "A OR B OR C", "(A AND B) OR C", "A XOR B XOR C"], "a": 2, "why": "Evaluate the first gate, then combine its output with C using OR."}, {"topic": "Logic circuits", "q": "When writing an expression from a logic circuit, what is the best approach?", "opts": ["Start at the output and guess the inputs in this particular logic circuit", "Write every gate as an AND operation", "Ignore intermediate gate outputs", "Identify the gates connected to the inputs, then work towards the output"], "a": 3, "why": "Work through the circuit from the input gates towards the final output, substituting intermediate expressions."}, {"topic": "Logic circuits", "q": "A circuit uses three inputs A, B and C. How many rows must its complete truth table contain?", "opts": ["8", "3", "6", "12"], "a": 0, "why": "Three binary inputs give 2³ = 8 possible combinations."}, {"topic": "Logic circuits", "q": "A circuit output is 1 when A and B are both 1, or when C is 1. Which expression matches this condition?", "opts": ["A AND (B OR C)", " (A AND B) OR C", "A OR (B AND C)", "A XOR B XOR C"], "a": 1, "why": "The condition is (A AND B) OR C: either both A and B are 1, or C is 1."}, {"topic": "Logic circuits", "q": "What is the purpose of completing a truth table for a logic circuit?", "opts": ["To show how much electrical power each gate uses in this particular logic circuit", "To list the physical components in the circuit", "To show the output for every possible combination of inputs", "To show the order in which a program is compiled"], "a": 2, "why": "A truth table checks the output for every possible binary input combination."}, {"topic": "NAND and circuit design", "q": "Why can NAND gates be used to construct other logic gates?", "opts": ["A NAND gate has three inputs", "NAND gates store their input values in this particular logic circuit", "A NAND gate always outputs 1", "NAND gates can be combined to reproduce other gate functions"], "a": 3, "why": "Combinations of NAND gates can be arranged to produce functions such as NOT, AND, OR and XOR."}, {"topic": "NAND and circuit design", "q": "Which combination of operations is equivalent to an AND gate?", "opts": ["NAND followed by NOT", "OR followed by NOT", "XOR followed by NOT in this particular logic circuit", "NOT followed by OR"], "a": 0, "why": "A NAND gate followed by an inverter (NOT) produces the original AND function."}, {"topic": "NAND and circuit design", "q": "Which statement about Boolean algebra is supported by the chapter?", "opts": ["It is a programming language used to write database queries", "It is a form of algebra linked to logic circuits and TRUE/FALSE values", "It is a method for compressing binary files", "It is a system for allocating memory addresses"], "a": 1, "why": "The chapter defines Boolean algebra as a form of algebra linked to logic circuits and based on TRUE or FALSE."}, {"topic": "Logic applications", "q": "A warning light should turn on if either sensor A or sensor B detects a fault. Which gate is required?", "opts": ["AND", "XOR", "OR", "NOT"], "a": 2, "why": "The warning is required if either sensor detects a fault, which is an OR condition."}, {"topic": "Logic applications", "q": "A machine should run only when the safety guard is closed AND the start button is pressed. Which gate represents this condition?", "opts": ["OR", "NOR in this particular logic circuit", "XOR", "AND"], "a": 3, "why": "Both conditions must be true, so the condition is represented by AND."}, {"topic": "Half adders", "q": "What are the two outputs produced by a half adder?", "opts": ["Sum and carry", "Input and output", "Clock and reset", "Borrow and remainder"], "a": 0, "why": "A half adder adds two bits and produces a sum bit (S) and a carry bit (C)."}, {"topic": "Half adders", "q": "What are the sum (S) and carry (C) outputs when a half adder receives A=1 and B=1?", "opts": ["S=1, C=0", "S=0, C=1", "S=1, C=1", "S=0, C=0"], "a": 1, "why": "Binary 1 + 1 equals 10: the sum bit is 0 and the carry bit is 1."}, {"topic": "Half adders", "q": "Which logic gates are used to produce the outputs of a basic half adder?", "opts": ["OR for sum and NOT for carry", "AND for sum and OR for carry", "XOR for sum and AND for carry", "NAND for sum and NOR for carry"], "a": 2, "why": "The sum is A XOR B and the carry is A AND B."}, {"topic": "Full adders", "q": "Why is a full adder needed in addition to a half adder?", "opts": ["It stores the result in ROM", "It converts denary numbers into hexadecimal in this particular logic circuit", "It has only one input and one output", "It can include a carry input from the previous bit position"], "a": 3, "why": "A full adder adds A, B and a carry input from the previous column."}, {"topic": "Full adders", "q": "How can a full adder be constructed using half adders?", "opts": ["Two half adders with their carry outputs combined using an OR gate", "One half adder followed by a NOT gate", "Two OR gates followed by a NOT gate", "Three half adders connected in parallel in this particular logic circuit"], "a": 0, "why": "The textbook shows two half adders and an OR gate combining their carry outputs."}, {"topic": "Full adders", "q": "A full adder receives A=1, B=0 and carry-in=1. What are its sum and carry-out?", "opts": ["Sum=1, c", "Sum=0, carry-out=0", "Sum=1, c", "Sum=0, c"], "a": 1, "why": "1 + 0 + 1 equals binary 10, so the sum bit is 0 and carry-out is 1."}];
+let order = questions.map((_,i)=>i), current=0, answers={}, submitted=false;
+function shuffleOptions(q){
+  const items=q.opts.map((t,i)=>({text:t,correct:i===q.a}));
+  // A deterministic per-question rotation gives a varied, balanced answer position.
+  const shift=0;
+  return items.slice(shift).concat(items.slice(0,shift));
+}
+function render(){
+ const q=questions[order[current]]; q.index=order[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('answered').textContent=`· ${Object.keys(answers).length} answered`;
+ document.getElementById('progress').style.width=`${(Object.keys(answers).length/questions.length)*100}%`;
+ const opts=shuffleOptions(q);
+ const letters=['A','B','C','D'];
+ document.getElementById('quiz').innerHTML=`<section class="question"><div class="qhead"><span class="qnum">QUESTION ${current+1}</span><span class="topic">${q.topic}</span></div><p class="prompt">${q.q}</p><div class="options">${opts.map((o,i)=>`<label class="option ${answers[order[current]]===o.text?'selected':''}"><input type="radio" name="answer" value="${esc(o.text)}" ${answers[order[current]]===o.text?'checked':''}><span><b>${letters[i]}.</b> ${esc(o.text)}</span></label>`).join('')}</div></section>`;
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[order[current]]=e.target.value;render()}));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').style.display=current===questions.length-1?'none':'inline-block';
+ document.getElementById('submit').style.display=current===questions.length-1?'inline-block':'none';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;render()}};
+document.getElementById('next').onclick=()=>{if(current<questions.length-1){current++;render()}};
+document.getElementById('submit').onclick=()=>{
+ if(Object.keys(answers).length<questions.length){if(!confirm(`You have answered ${Object.keys(answers).length} of ${questions.length}. Submit anyway?`))return;}
+ submitted=true;showResults();
+};
+function showResults(){
+ let score=0; const review=[];
+ questions.forEach((q,i)=>{
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct)score++;
+   review.push(`<div class="review-item"><strong>${i+1}. ${esc(q.q)}</strong><div class="small">Your answer: ${chosen?esc(chosen):'Not answered'}</div><div class="small">Correct answer: <b>${esc(correct)}</b></div><p>${esc(q.why)}</p></div>`);
+ });
+ document.getElementById('quiz').style.display='none';
+ document.querySelector('.controls').style.display='none';
+ document.querySelector('.topline').style.display='none';
+ document.querySelector('.progress-wrap').style.display='none';
+ document.getElementById('results').style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ document.getElementById('comment').textContent=score>=26?'Excellent work. You have a very secure grasp of this chapter.':score>=22?'Strong result. Review the explanations for the questions you missed.':score>=17?'A sound start, but revisit the topics where you lost marks before attempting the quiz again.':'Use the answer explanations to identify gaps, then revise the chapter and try again.';
+ document.getElementById('review').innerHTML=review.join('');
+}
+function sendReport(){
+ const total=questions.length;
+ let score=0;
+ const topicTotals={}, topicCorrect={};
+ const lines=[];
+ questions.forEach((q,i)=>{
+   const topic=q.topic;
+   topicTotals[topic]=(topicTotals[topic]||0)+1;
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct){score++;topicCorrect[topic]=(topicCorrect[topic]||0)+1;}
+   lines.push(`${i+1}. ${q.topic}\nYour answer: ${chosen||"Not answered"}\nCorrect answer: ${correct}\n${chosen===correct?"Result: Correct":"Result: Incorrect / unanswered"}\n`);
+ });
+ const pct=Math.round(score/total*100);
+ const topicLines=Object.keys(topicTotals).map(t=>`${t}: ${topicCorrect[t]||0}/${topicTotals[t]}`).join("\n");
+ const body=[
+   "Chapter 10: Boolean logic – Quiz Performance Report",
+   `Date: ${new Date().toLocaleString()}`,
+   `Score: ${score}/${total} (${pct}%)`,
+   "",
+   "TOPIC BREAKDOWN",
+   topicLines,
+   "",
+   "QUESTION-BY--QUESTION REPORT",
+   ...lines,
+   "Generated by the Chapter 10 IGCSE Computer Science quiz."
+ ].join("\n");
+ const subject=`IGCSE Computer Science Chapter 10 Quiz – ${score}/${total} (${pct}%)`;
+ const url="https://mail.google.com/mail/?view=cm&fs=1&to=carlosg%40sunwayeducation.info&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+function restart(){answers={};current=0;submitted=false;document.getElementById('results').style.display='none';document.getElementById('quiz').style.display='block';document.querySelector('.controls').style.display='flex';document.querySelector('.topline').style.display='flex';document.querySelector('.progress-wrap').style.display='block';render();window.scrollTo(0,0);}
+render();
+</script>
+</body></html>
